@@ -3,33 +3,45 @@
   "products": {
     "amazon-de-pro": {
       "alertable": false,
-      "fail_streak": 1,
+      "fail_streak": 0,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
+    },
+    "amazon-de-slim-digital": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": 999.0,
+      "status": "IN_STOCK"
     },
     "amazon-de-slim-digital-2023": {
       "alertable": false,
-      "fail_streak": 1,
+      "fail_streak": 0,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-de-slim-disc": {
       "alertable": false,
-      "fail_streak": 1,
+      "fail_streak": 0,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-de-slim-disc-2023": {
       "alertable": false,
-      "fail_streak": 1,
+      "fail_streak": 0,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-es-pro": {
       "alertable": false,
       "fail_streak": 0,
       "price": null,
       "status": "OUT_OF_STOCK"
+    },
+    "amazon-es-slim-digital": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": 1179.99,
+      "status": "IN_STOCK"
     },
     "amazon-es-slim-digital-2023": {
       "alertable": false,
@@ -55,11 +67,17 @@
       "price": null,
       "status": "OUT_OF_STOCK"
     },
+    "amazon-fr-slim-digital": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": null,
+      "status": "OUT_OF_STOCK"
+    },
     "amazon-fr-slim-digital-2023": {
       "alertable": false,
-      "fail_streak": 1,
+      "fail_streak": 0,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-fr-slim-disc": {
       "alertable": false,
@@ -79,11 +97,17 @@
       "price": null,
       "status": "OUT_OF_STOCK"
     },
+    "amazon-nl-slim-digital": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": 1179.99,
+      "status": "IN_STOCK"
+    },
     "amazon-nl-slim-digital-2023": {
       "alertable": false,
-      "fail_streak": 1,
+      "fail_streak": 0,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-nl-slim-disc": {
       "alertable": false,
