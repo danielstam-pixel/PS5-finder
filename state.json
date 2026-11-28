@@ -1,3 +1,101 @@
 {
-  "products": {}
+  "last_heartbeat": "2026-11-28",
+  "products": {
+    "amazon-de-pro": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": null,
+      "status": "OUT_OF_STOCK"
+    },
+    "amazon-de-slim-digital": {
+      "alertable": false,
+      "fail_streak": 1,
+      "price": null,
+      "status": "UNKNOWN"
+    },
+    "amazon-de-slim-disc": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": null,
+      "status": "OUT_OF_STOCK"
+    },
+    "amazon-nl-pro": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": null,
+      "status": "OUT_OF_STOCK"
+    },
+    "amazon-nl-slim-digital": {
+      "alertable": false,
+      "fail_streak": 1,
+      "price": null,
+      "status": "UNKNOWN"
+    },
+    "amazon-nl-slim-disc": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": 1289.99,
+      "status": "IN_STOCK"
+    },
+    "amazon-nl-slim-disc-2023": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": null,
+      "status": "OUT_OF_STOCK"
+    },
+    "bol-slim-disc": {
+      "alertable": false,
+      "fail_streak": 1,
+      "price": null,
+      "status": "BLOCKED"
+    },
+    "coolblue-pro": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": 1599.0,
+      "status": "OUT_OF_STOCK"
+    },
+    "coolblue-slim-digital": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": 804.0,
+      "status": "OUT_OF_STOCK"
+    },
+    "coolblue-slim-disc": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": 857.0,
+      "status": "OUT_OF_STOCK"
+    },
+    "mediamarkt-gta-digital": {
+      "alertable": false,
+      "fail_streak": 1,
+      "price": null,
+      "status": "BLOCKED"
+    },
+    "mediamarkt-gta-disc": {
+      "alertable": false,
+      "fail_streak": 1,
+      "price": null,
+      "status": "BLOCKED"
+    },
+    "mediamarkt-slim-disc": {
+      "alertable": false,
+      "fail_streak": 1,
+      "price": null,
+      "status": "BLOCKED"
+    },
+    "psdirect-hardware": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": null,
+      "status": "UNKNOWN"
+    },
+    "psdirect-pro": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": 899.99,
+      "status": "OUT_OF_STOCK"
+    }
+  }
 }
