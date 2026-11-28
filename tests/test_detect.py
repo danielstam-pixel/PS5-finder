@@ -1,0 +1,98 @@
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import detect  # noqa: E402
+import watcher  # noqa: E402
+
+
+def ld(avail, price="599.99", typ="Product"):
+    data = {"@context": "https://schema.org", "@type": typ, "name": "PS5",
+            "offers": {"@type": "Offer", "price": price, "availability": f"https://schema.org/{avail}"}}
+    return f'<html><head><title>PS5</title><script type="application/ld+json">{json.dumps(data)}</script></head><body>x</body></html>'
+
+
+def test_parse_eur():
+    assert detect.parse_eur("€ 1.599,00") == 1599.0
+    assert detect.parse_eur("599,99") == 599.99
+    assert detect.parse_eur("599.99") == 599.99
+    assert detect.parse_eur("649,-") == 649.0
+    assert detect.parse_eur("1.599") == 1599.0
+    assert detect.parse_eur("1\xa0084,99\xa0€") == 1084.99
+    assert detect.parse_eur("") is None
+
+
+def test_jsonld_in_and_out():
+    r = detect.analyze(ld("InStock"), "https://www.coolblue.nl/product/1")
+    assert r["status"] == detect.IN_STOCK and r["price"] == 599.99
+    assert detect.analyze(ld("OutOfStock"), "https://www.mediamarkt.nl/x")["status"] == detect.OUT_OF_STOCK
+    assert detect.analyze(ld("PreOrder"), "https://www.bol.com/x")["status"] == detect.IN_STOCK
+
+
+def test_jsonld_graph_and_offer_list():
+    data = {"@graph": [{"@type": "BreadcrumbList"},
+                       {"@type": "Product", "offers": [{"price": 899.99, "availability": "OutOfStock"}]}]}
+    html = f'<script type="application/ld+json">{json.dumps(data)}</script>'
+    r = detect.analyze(html, "https://direct.playstation.com/nl-nl/x")
+    assert r["status"] == detect.OUT_OF_STOCK and r["price"] == 899.99
+
+
+def test_text_fallback_out_beats_cart_buttons():
+    html = "<html><body><h1>PS5</h1><p>Tijdelijk uitverkocht</p><button>In winkelwagen</button></body></html>"
+    assert detect.analyze(html, "https://www.coolblue.nl/x")["status"] == detect.OUT_OF_STOCK
+
+
+def test_text_fallback_maybe():
+    html = "<html><body><h1>PS5</h1><button>In winkelwagen</button></body></html>"
+    assert detect.analyze(html, "https://www.coolblue.nl/x")["status"] == detect.MAYBE
+
+
+def test_blocked_and_queue():
+    assert detect.analyze("<title>Access Denied</title>", "https://www.bol.com/x", 403)["status"] == detect.BLOCKED
+    assert detect.analyze("<html></html>", "https://playstation.queue-it.net/?c=sony")["status"] == detect.QUEUE
+    queue_only = {"queue_only": True}
+    assert detect.analyze(ld("InStock"), "https://direct.playstation.com/nl-nl/hardware/ps5", 200, queue_only)["status"] == detect.UNKNOWN
+
+
+AMAZON_IN = """<html><head><title>Amazon.nl: PS5</title></head><body>
+<span id="productTitle">PlayStation 5</span>
+<div id="corePrice_feature_div"><span class="a-price"><span class="a-offscreen">599,99&nbsp;€</span></span></div>
+<div id="availability"><span>Op voorraad</span></div>
+<div id="merchantInfoFeature_feature_div"><span class="offer-display-feature-text">Amazon</span></div>
+<input id="add-to-cart-button" type="submit"></body></html>"""
+
+AMAZON_OUT = """<html><head><title>Amazon.nl: PS5</title></head><body>
+<span id="productTitle">PlayStation 5</span>
+<div id="availability"><span>Momenteel niet verkrijgbaar.</span></div></body></html>"""
+
+AMAZON_CAPTCHA = """<html><head><title>Amazon.nl</title></head><body>
+<form action="/errors/validateCaptcha"><button>Doorgaan met winkelen</button></form></body></html>"""
+
+
+def test_amazon():
+    r = detect.analyze(AMAZON_IN, "https://www.amazon.nl/dp/X")
+    assert r["status"] == detect.IN_STOCK and r["price"] == 599.99 and r["seller"] == "Amazon"
+    assert detect.analyze(AMAZON_OUT, "https://www.amazon.nl/dp/X")["status"] == detect.OUT_OF_STOCK
+    assert detect.analyze(AMAZON_CAPTCHA, "https://www.amazon.nl/dp/X")["status"] == detect.BLOCKED
+
+
+def test_decide_alerts_once_and_respects_max_price():
+    p = {"id": "a", "max_price": 650}
+    ok = {"status": detect.IN_STOCK, "price": 599.99}
+    entry, ev = watcher.decide(p, ok, None)
+    assert ev == ["stock"]
+    _, ev = watcher.decide(p, ok, entry)
+    assert ev == []  # no repeat while still in stock
+    _, ev = watcher.decide(p, {"status": detect.IN_STOCK, "price": 1599.0}, None)
+    assert ev == []  # scalper price
+
+
+def test_decide_health_fires_once():
+    p = {"id": "a", "max_price": 650}
+    prev, fired = None, 0
+    for _ in range(watcher.HEALTH_THRESHOLD + 5):
+        prev, ev = watcher.decide(p, {"status": detect.BLOCKED, "price": None}, prev)
+        fired += ev.count("health")
+    assert fired == 1

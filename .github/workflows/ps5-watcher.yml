@@ -1,0 +1,69 @@
+name: PS5 watcher
+
+on:
+  schedule:
+    # Every 10 minutes, offset from :00 because GitHub drops/delays many
+    # schedules that fire exactly on the hour. Schedules only run on the
+    # repository's default branch.
+    - cron: "3-59/10 * * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: ps5-watcher
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  NTFY_TOPIC: "ps5-alert-1d0b4568"
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+
+      - name: Check shops
+        env:
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
+          CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
+        run: python watcher.py
+
+      - name: Commit updated state
+        if: always()
+        run: |
+          git config user.name "ps5-watcher-bot"
+          git config user.email "actions@github.com"
+          git add state.json
+          if git diff --cached --quiet -- state.json; then
+            echo "No state change."
+            exit 0
+          fi
+          git commit -m "Update PS5 stock state [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep 5
+          done
