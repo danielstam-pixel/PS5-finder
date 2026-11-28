@@ -185,11 +185,22 @@ def set_amazon_location(page, domain):
         except Exception:
             pass
         page.locator("#nav-global-location-popover-link, #glow-ingress-block").first.click(timeout=10000)
-        page.wait_for_selector("#GLUXZipUpdateInput", timeout=10000)
-        page.fill("#GLUXZipUpdateInput", AMAZON_ZIPS[domain])
+        page.wait_for_selector("#GLUXZipUpdateInput, #GLUXZipUpdateInput_0", timeout=10000)
+        zip_code = AMAZON_ZIPS[domain]
+        if page.query_selector("#GLUXZipUpdateInput_0"):
+            # Amazon.nl: postcode split into digits + letters fields.
+            digits, _, letters = zip_code.partition(" ")
+            page.fill("#GLUXZipUpdateInput_0", digits)
+            page.fill("#GLUXZipUpdateInput_1", letters)
+        else:
+            page.fill("#GLUXZipUpdateInput", zip_code)
         page.click("#GLUXZipUpdate", timeout=5000)
         page.wait_for_timeout(2500)
-        page.reload(wait_until="domcontentloaded", timeout=40000)
+        try:
+            page.reload(wait_until="domcontentloaded", timeout=40000)
+        except Exception:
+            # Some stores reload the page themselves right after the update.
+            page.wait_for_load_state("domcontentloaded", timeout=20000)
         where = (page.text_content("#glow-ingress-line2", timeout=5000) or "").strip()
         log(f"{domain}: bezorglocatie ingesteld -> {where!r}")
     except Exception as e:
