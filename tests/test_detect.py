@@ -112,3 +112,14 @@ def test_amazon_es_in_stock():
             '<input id="add-to-cart-button"></body></html>')
     r = detect.analyze(html, "https://www.amazon.es/dp/X")
     assert r["status"] == detect.IN_STOCK and r["price"] == 549.99
+
+
+def test_amazon_shipping_location_is_not_out_of_stock():
+    html = ('<html><body><span id="productTitle">PS5</span><div id="availability">'
+            'Dit item kan niet worden verstuurd naar de door jou geselecteerde bezorglocatie.</div></body></html>')
+    assert detect.analyze(html, "https://www.amazon.de/dp/X")["status"] == detect.UNKNOWN
+
+
+def test_amazon_redirect_to_homepage_is_unknown():
+    html = "<html><head><title>Amazon.nl: Groot aanbod</title></head><body>homepage</body></html>"
+    assert detect.analyze(html, "https://www.amazon.nl/")["status"] == detect.UNKNOWN

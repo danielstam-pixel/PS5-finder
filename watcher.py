@@ -142,11 +142,46 @@ def fetch_all(products):
                                       viewport={"width": 1400, "height": 1000},
                                       extra_http_headers={"Accept-Language": "nl-NL,nl;q=0.9,en;q=0.8"})
         page = context.new_page()
+        located = set()
         for product in products:
+            domain = amazon_domain(product["url"])
+            if domain and domain not in located:
+                located.add(domain)
+                set_amazon_location(page, domain)
             results.append((product, fetch_one(page, product)))
             time.sleep(1.5)
         browser.close()
     return results
+
+
+# Domestic postcode per Amazon store, set through Amazon's normal "deliver to"
+# box. GitHub's runners are in the US, so without it Amazon.de/.fr/.es assume a
+# US address and hide the buy box ("can't be shipped to your location").
+AMAZON_ZIPS = {"amazon.de": "10115", "amazon.fr": "75001", "amazon.es": "28001"}
+
+
+def amazon_domain(url):
+    for d in AMAZON_ZIPS:
+        if f".{d}/" in url:
+            return d
+    return None
+
+
+def set_amazon_location(page, domain):
+    try:
+        page.goto(f"https://www.{domain}/", wait_until="domcontentloaded", timeout=40000)
+        if page.query_selector("#sp-cc-accept"):
+            page.click("#sp-cc-accept", timeout=5000)
+        page.click("#nav-global-location-popover-link", timeout=10000)
+        page.wait_for_selector("#GLUXZipUpdateInput", timeout=10000)
+        page.fill("#GLUXZipUpdateInput", AMAZON_ZIPS[domain])
+        page.click("#GLUXZipUpdate", timeout=5000)
+        page.wait_for_timeout(2500)
+        page.reload(wait_until="domcontentloaded", timeout=40000)
+        where = (page.text_content("#glow-ingress-line2", timeout=5000) or "").strip()
+        log(f"{domain}: bezorglocatie ingesteld -> {where!r}")
+    except Exception as e:
+        log(f"WARNING {domain}: bezorglocatie instellen mislukt ({str(e).splitlines()[0][:120]})")
 
 
 def fetch_one(page, product):

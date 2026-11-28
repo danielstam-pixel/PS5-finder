@@ -39,6 +39,10 @@ CART_PHRASES = [
     "add to cart", "add to basket", "in den einkaufswagen", "in den warenkorb",
     "ajouter au panier", "añadir a la cesta",
 ]
+SHIP_PHRASES = [
+    "niet worden verstuurd naar", "bezorglocatie", "cannot be shipped to", "can't be shipped",
+    "lieferort", "ne peut pas être expédié", "no se puede enviar",
+]
 BLOCK_TITLES = [
     "access denied", "robot check", "just a moment", "attention required",
     "pardon our interruption", "captcha", "toegang geweigerd", "are you a robot",
@@ -173,11 +177,14 @@ def analyze_amazon(soup, html):
     availability = text_of("#availability").lower()
     has_cart = soup.select_one("#add-to-cart-button, #buy-now-button") is not None
 
+    if not soup.select_one("#productTitle") and not availability:
+        return {"status": UNKNOWN, "price": None, "seller": "", "note": "geen productpagina (listing bestaat niet meer?)"}
+    if any(p in availability for p in SHIP_PHRASES):
+        # Buy box hidden because of the delivery address, not because it's sold out.
+        return {"status": UNKNOWN, "price": price, "seller": seller[:80], "note": "bezorglocatie: " + availability[:60]}
     if has_cart and not any(p in availability for p in OUT_PHRASES):
         return {"status": IN_STOCK, "price": price, "seller": seller[:80], "note": availability[:80]}
-    if availability or soup.select_one("#productTitle"):
-        return {"status": OUT_OF_STOCK, "price": price, "seller": seller[:80], "note": availability[:80]}
-    return {"status": UNKNOWN, "price": price, "seller": "", "note": "geen productpagina herkend"}
+    return {"status": OUT_OF_STOCK, "price": price, "seller": seller[:80], "note": availability[:80]}
 
 
 def analyze(html, final_url="", http_status=200, product=None):
