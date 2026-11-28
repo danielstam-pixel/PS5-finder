@@ -31,8 +31,9 @@ zodat je geen melding krijgt van een marketplace-verkoper die €1.600 vraagt.
    betaalgegevens op**, want een drop is vaak binnen minuten op.
 2. **Amazon.nl / .de / .fr / .es**: je koopt daar al vaak. Je Amazon-account werkt op alle vier en ze leveren
    (meestal) in Nederland. Check bij .fr/.es in het afrekenscherm of bezorging naar NL kan; dat staat niet altijd
-   vast voor consoles. Het zijn gewone EU-modellen met Europese stekker. Check bij een
-   melding altijd of de verkoper *Amazon* is (dat staat in de melding). Zet 1-Click/snel afrekenen aan.
+   vast voor consoles. Het zijn gewone EU-modellen met Europese stekker. Je krijgt alleen een melding
+   als **Amazon zelf de verkoper is**. Externe verkopers (ook als Amazon voor ze verzendt) en Amazon Warehouse
+   (tweedehands) worden genegeerd. Zet 1-Click/snel afrekenen aan.
 3. **Coolblue en MediaMarkt**: vullen meestal 's ochtends en doordeweeks aan. MediaMarkt heeft de
    GTA VI-bundels, waar de vraag naar de losse console iets lager is.
 4. **bol.com**: let op, veel listings daar zijn van externe verkopers. De prijsgrens filtert die eruit.

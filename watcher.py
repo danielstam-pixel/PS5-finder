@@ -41,13 +41,21 @@ def log(msg):
 
 # --------------------------------------------------------------------------- alerts
 
-def is_alertable(product, result):
-    """Orderable at an acceptable price (unknown price counts as acceptable)."""
-    if result["status"] not in detect.ORDERABLE:
-        return False
+def skip_reason(product, result):
+    """Why an orderable offer is NOT worth an alert, or None if it is."""
     max_price = product.get("max_price")
     price = result.get("price")
-    return not (max_price and price and price > max_price)
+    if max_price and price and price > max_price:
+        return f"te duur (max €{max_price})"
+    if "amazon." in product.get("url", "") and result.get("sold_by_amazon") is not True:
+        return f"niet verkocht door Amazon zelf (verkoper: {result.get('seller') or 'onbekend'})"
+    return None
+
+
+def is_alertable(product, result):
+    """Orderable at an acceptable price (unknown price counts as acceptable);
+    on Amazon only when Amazon itself is the seller."""
+    return result["status"] in detect.ORDERABLE and skip_reason(product, result) is None
 
 
 def decide(product, result, prev):
@@ -239,7 +247,7 @@ def main():
         log(f"  {result['status']:<13} {price:>9}  {product['shop']:<19} {product['model']:<32} {result.get('note', '')}")
         entry, events = decide(product, result, state["products"].get(product["id"]))
         if result["status"] in detect.ORDERABLE and not entry["alertable"]:
-            log(f"    -> te duur (max €{product.get('max_price')}), geen melding")
+            log(f"    -> {skip_reason(product, result)}, geen melding")
         if "stock" in events:
             stock_alert(product, result)
         if "health" in events:

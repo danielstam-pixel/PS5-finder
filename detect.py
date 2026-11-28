@@ -173,18 +173,43 @@ def analyze_amazon(soup, html):
         seller = text_of(sel)
         if seller:
             break
+    by_amazon = sold_by_amazon(soup, text_of)
 
     availability = text_of("#availability").lower()
     has_cart = soup.select_one("#add-to-cart-button, #buy-now-button") is not None
 
+    def out(status, note, p=price):
+        return {"status": status, "price": p, "seller": seller[:80], "sold_by_amazon": by_amazon, "note": note}
+
     if not soup.select_one("#productTitle") and not availability:
-        return {"status": UNKNOWN, "price": None, "seller": "", "note": "geen productpagina (listing bestaat niet meer?)"}
+        return out(UNKNOWN, "geen productpagina (listing bestaat niet meer?)", None)
     if any(p in availability for p in SHIP_PHRASES):
         # Buy box hidden because of the delivery address, not because it's sold out.
-        return {"status": UNKNOWN, "price": price, "seller": seller[:80], "note": "bezorglocatie: " + availability[:60]}
+        return out(UNKNOWN, "bezorglocatie: " + availability[:60])
     if has_cart and not any(p in availability for p in OUT_PHRASES):
-        return {"status": IN_STOCK, "price": price, "seller": seller[:80], "note": availability[:80]}
-    return {"status": OUT_OF_STOCK, "price": price, "seller": seller[:80], "note": availability[:80]}
+        return out(IN_STOCK, availability[:80])
+    return out(OUT_OF_STOCK, availability[:80])
+
+
+# "Sold by Amazon" in each store's language (old single-line buy box layout).
+_SOLD_BY_AMAZON = re.compile(
+    r"(verkocht door|sold by|verkauf(t)? (von|durch)|vendu par|vendido por)\s+amazon", re.I)
+_NOT_NEW_AMAZON = ("warehouse", "resale", "renewed", "second chance")  # Amazon's used/refurbished arms
+
+
+def sold_by_amazon(soup, text_of):
+    """True only when Amazon itself is the seller of the buy-box offer.
+    Third-party sellers (even when Amazon ships for them) and Amazon's
+    used-goods arms don't count. None = couldn't tell (treated as 'no')."""
+    if soup.select_one("#sellerProfileTriggerId"):
+        return False  # link to a third-party seller's profile
+    merchant = text_of("#merchantInfoFeature_feature_div .offer-display-feature-text").lower()
+    if merchant:
+        return merchant.startswith("amazon") and not any(w in merchant for w in _NOT_NEW_AMAZON)
+    legacy = text_of("#merchant-info").lower()
+    if legacy:
+        return bool(_SOLD_BY_AMAZON.search(legacy)) and not any(w in legacy for w in _NOT_NEW_AMAZON)
+    return None
 
 
 def analyze(html, final_url="", http_status=200, product=None):

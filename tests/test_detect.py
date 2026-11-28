@@ -123,3 +123,32 @@ def test_amazon_shipping_location_is_not_out_of_stock():
 def test_amazon_redirect_to_homepage_is_unknown():
     html = "<html><head><title>Amazon.nl: Groot aanbod</title></head><body>homepage</body></html>"
     assert detect.analyze(html, "https://www.amazon.nl/")["status"] == detect.UNKNOWN
+
+
+def amazon_page(merchant_html):
+    return ('<html><body><span id="productTitle">PS5</span><div id="availability">Op voorraad</div>'
+            '<div id="corePrice_feature_div"><span class="a-offscreen">599,99 €</span></div>'
+            f'{merchant_html}<input id="add-to-cart-button"></body></html>')
+
+
+def test_amazon_seller_rules():
+    p = {"id": "a", "max_price": 650, "url": "https://www.amazon.nl/dp/X"}
+    cases = {
+        '<div id="merchantInfoFeature_feature_div"><span class="offer-display-feature-text">Amazon</span></div>': True,
+        '<div id="merchantInfoFeature_feature_div"><span class="offer-display-feature-text">Amazon EU S.à r.l.</span></div>': True,
+        '<div id="merchantInfoFeature_feature_div"><span class="offer-display-feature-text">Amazon Warehouse</span></div>': False,
+        '<div id="merchantInfoFeature_feature_div"><span class="offer-display-feature-text">GameDealz</span></div>': False,
+        '<a id="sellerProfileTriggerId">GameDealz</a>': False,
+        '<div id="merchant-info">Verzonden en verkocht door Amazon.</div>': True,
+        '<div id="merchant-info">Vendu par ConsoleShop et expédié par Amazon.</div>': False,
+        '': False,  # seller unknown -> no alert
+    }
+    for merchant, want in cases.items():
+        r = detect.analyze(amazon_page(merchant), "https://www.amazon.nl/dp/X")
+        assert r["status"] == detect.IN_STOCK, merchant
+        assert watcher.is_alertable(p, r) is want, merchant
+
+
+def test_seller_rule_only_for_amazon():
+    p = {"id": "c", "max_price": 650, "url": "https://www.coolblue.nl/product/1"}
+    assert watcher.is_alertable(p, {"status": detect.IN_STOCK, "price": 599.0})
