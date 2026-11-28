@@ -31,10 +31,13 @@ OUT_PHRASES = [
     "momenteel niet verkrijgbaar", "niet beschikbaar", "binnenkort beschikbaar",
     "currently unavailable", "out of stock", "sold out",
     "derzeit nicht verfügbar", "ausverkauft", "nicht verfügbar",
+    "actuellement indisponible", "rupture de stock", "indisponible",
+    "no disponible", "sin stock", "agotado",
 ]
 CART_PHRASES = [
     "in winkelwagen", "in mijn winkelwagen", "in winkelmandje", "toevoegen aan winkelwagen",
     "add to cart", "add to basket", "in den einkaufswagen", "in den warenkorb",
+    "ajouter au panier", "añadir a la cesta",
 ]
 BLOCK_TITLES = [
     "access denied", "robot check", "just a moment", "attention required",

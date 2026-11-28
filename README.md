@@ -1,7 +1,7 @@
 # PS5 finder
 
 Controleert elke 10 minuten automatisch de PS5-productpagina's van legitieme Nederlandse
-(en Duitse Amazon-)winkels en stuurt meteen een melding zodra er één te bestellen is voor een
+winkels en Amazon (NL, DE, FR en ES) en stuurt meteen een melding zodra er één te bestellen is voor een
 normale prijs. Werkt hetzelfde als de Malaga-ticketwatcher: GitHub Actions + **ntfy.sh**-push.
 
 
@@ -29,7 +29,9 @@ zodat je geen melding krijgt van een marketplace-verkoper die €1.600 vraagt.
    klant en gebruikt een wachtrij (Queue-it). De watcher ziet die wachtrij aangaan, en dat is het
    sterkste signaal dat er een drop bezig is. **Maak nu alvast een account aan en sla je adres en
    betaalgegevens op**, want een drop is vaak binnen minuten op.
-2. **Amazon.nl / Amazon.de**: je koopt daar al vaak. Amazon.de levert ook in Nederland. Check bij een
+2. **Amazon.nl / .de / .fr / .es**: je koopt daar al vaak. Je Amazon-account werkt op alle vier en ze leveren
+   (meestal) in Nederland. Check bij .fr/.es in het afrekenscherm of bezorging naar NL kan; dat staat niet altijd
+   vast voor consoles. Het zijn gewone EU-modellen met Europese stekker. Check bij een
    melding altijd of de verkoper *Amazon* is (dat staat in de melding). Zet 1-Click/snel afrekenen aan.
 3. **Coolblue en MediaMarkt**: vullen meestal 's ochtends en doordeweeks aan. MediaMarkt heeft de
    GTA VI-bundels, waar de vraag naar de losse console iets lager is.

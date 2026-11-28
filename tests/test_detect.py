@@ -96,3 +96,19 @@ def test_decide_health_fires_once():
         prev, ev = watcher.decide(p, {"status": detect.BLOCKED, "price": None}, prev)
         fired += ev.count("health")
     assert fired == 1
+
+
+def test_amazon_fr_es_out_of_stock():
+    for txt, host in (("Actuellement indisponible.", "amazon.fr"), ("Temporalmente sin stock.", "amazon.es"),
+                      ("No disponible.", "amazon.es")):
+        html = (f'<html><body><span id="productTitle">PS5</span><div id="availability">{txt}</div>'
+                f'<input id="add-to-cart-button"></body></html>')
+        assert detect.analyze(html, f"https://www.{host}/dp/X")["status"] == detect.OUT_OF_STOCK, txt
+
+
+def test_amazon_es_in_stock():
+    html = ('<html><body><span id="productTitle">PS5</span><div id="availability">En stock</div>'
+            '<div id="corePrice_feature_div"><span class="a-offscreen">549,99 €</span></div>'
+            '<input id="add-to-cart-button"></body></html>')
+    r = detect.analyze(html, "https://www.amazon.es/dp/X")
+    assert r["status"] == detect.IN_STOCK and r["price"] == 549.99
