@@ -3,17 +3,71 @@
   "products": {
     "amazon-de-pro": {
       "alertable": false,
-      "fail_streak": 0,
+      "fail_streak": 1,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "UNKNOWN"
     },
-    "amazon-de-slim-digital": {
+    "amazon-de-slim-digital-2023": {
       "alertable": false,
       "fail_streak": 1,
       "price": null,
       "status": "UNKNOWN"
     },
     "amazon-de-slim-disc": {
+      "alertable": false,
+      "fail_streak": 1,
+      "price": null,
+      "status": "UNKNOWN"
+    },
+    "amazon-de-slim-disc-2023": {
+      "alertable": false,
+      "fail_streak": 1,
+      "price": null,
+      "status": "UNKNOWN"
+    },
+    "amazon-es-pro": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": null,
+      "status": "OUT_OF_STOCK"
+    },
+    "amazon-es-slim-digital-2023": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": null,
+      "status": "OUT_OF_STOCK"
+    },
+    "amazon-es-slim-disc": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": null,
+      "status": "OUT_OF_STOCK"
+    },
+    "amazon-es-slim-disc-2023": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": null,
+      "status": "OUT_OF_STOCK"
+    },
+    "amazon-fr-pro": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": null,
+      "status": "OUT_OF_STOCK"
+    },
+    "amazon-fr-slim-digital-2023": {
+      "alertable": false,
+      "fail_streak": 1,
+      "price": null,
+      "status": "UNKNOWN"
+    },
+    "amazon-fr-slim-disc": {
+      "alertable": false,
+      "fail_streak": 0,
+      "price": null,
+      "status": "OUT_OF_STOCK"
+    },
+    "amazon-fr-slim-disc-2023": {
       "alertable": false,
       "fail_streak": 0,
       "price": null,
@@ -25,7 +79,7 @@
       "price": null,
       "status": "OUT_OF_STOCK"
     },
-    "amazon-nl-slim-digital": {
+    "amazon-nl-slim-digital-2023": {
       "alertable": false,
       "fail_streak": 1,
       "price": null,
@@ -42,12 +96,6 @@
       "fail_streak": 0,
       "price": null,
       "status": "OUT_OF_STOCK"
-    },
-    "bol-slim-disc": {
-      "alertable": false,
-      "fail_streak": 1,
-      "price": null,
-      "status": "BLOCKED"
     },
     "coolblue-pro": {
       "alertable": false,
@@ -66,24 +114,6 @@
       "fail_streak": 0,
       "price": 857.0,
       "status": "OUT_OF_STOCK"
-    },
-    "mediamarkt-gta-digital": {
-      "alertable": false,
-      "fail_streak": 1,
-      "price": null,
-      "status": "BLOCKED"
-    },
-    "mediamarkt-gta-disc": {
-      "alertable": false,
-      "fail_streak": 1,
-      "price": null,
-      "status": "BLOCKED"
-    },
-    "mediamarkt-slim-disc": {
-      "alertable": false,
-      "fail_streak": 1,
-      "price": null,
-      "status": "BLOCKED"
     },
     "psdirect-hardware": {
       "alertable": false,
