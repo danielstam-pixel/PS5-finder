@@ -1,11 +1,13 @@
 name: PS5 watcher
 
 on:
+  # GitHub's own schedule trigger barely fires for this repo (none in the
+  # first 45 minutes), same as with the Malaga watcher. So every run waits
+  # out the rest of a 10-minute cycle and then starts the next run itself.
+  # The hourly schedule is only a watchdog that restarts the chain if it
+  # ever breaks; it never forks a second chain (see the last step).
   schedule:
-    # Every 10 minutes, offset from :00 because GitHub drops/delays many
-    # schedules that fire exactly on the hour. Schedules only run on the
-    # repository's default branch.
-    - cron: "3-59/10 * * * *"
+    - cron: "17 * * * *"
   workflow_dispatch: {}
 
 concurrency:
@@ -14,15 +16,21 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 env:
   NTFY_TOPIC: "ps5-alert-1d0b4568"
+  INTERVAL_SECONDS: 600
 
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
+      - name: Record start time
+        id: timing
+        run: echo "start=$(date -u +%s)" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
@@ -59,3 +67,28 @@ jobs:
             git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push && exit 0
             sleep 5
           done
+
+      - name: Wait rest of the interval and start the next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          API: https://api.github.com/repos/${{ github.repository }}/actions/workflows/ps5-watcher.yml
+        run: |
+          remaining=$(( INTERVAL_SECONDS - ($(date -u +%s) - ${{ steps.timing.outputs.start }}) ))
+          if [ "$remaining" -gt 0 ]; then
+            echo "Sleeping ${remaining}s to keep a ~10 minute cadence"
+            sleep "$remaining"
+          fi
+          # A run already waiting in the queue (e.g. the hourly watchdog)
+          # continues the chain; dispatching another would start a second chain.
+          pending=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "$API/runs?status=queued&per_page=5" | python3 -c "import json,sys; print(json.load(sys.stdin).get('total_count', 0))")
+          pending_wait=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "$API/runs?status=pending&per_page=5" | python3 -c "import json,sys; print(json.load(sys.stdin).get('total_count', 0))")
+          if [ "$pending" != "0" ] || [ "$pending_wait" != "0" ]; then
+            echo "Another run is already queued; not dispatching."
+            exit 0
+          fi
+          curl -sS -o /dev/null -w "dispatch HTTP %{http_code}\n" -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "$API/dispatches" -d "{\"ref\":\"${GITHUB_REF_NAME}\"}"
