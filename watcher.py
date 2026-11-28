@@ -165,7 +165,7 @@ def fetch_all(products):
 # Domestic postcode per Amazon store, set through Amazon's normal "deliver to"
 # box. GitHub's runners are in the US, so without it Amazon.de/.fr/.es assume a
 # US address and hide the buy box ("can't be shipped to your location").
-AMAZON_ZIPS = {"amazon.de": "10115", "amazon.fr": "75001", "amazon.es": "28001"}
+AMAZON_ZIPS = {"amazon.nl": "1012 AB", "amazon.de": "10115", "amazon.fr": "75001", "amazon.es": "28001"}
 
 
 def amazon_domain(url):
@@ -178,9 +178,13 @@ def amazon_domain(url):
 def set_amazon_location(page, domain):
     try:
         page.goto(f"https://www.{domain}/", wait_until="domcontentloaded", timeout=40000)
-        if page.query_selector("#sp-cc-accept"):
-            page.click("#sp-cc-accept", timeout=5000)
-        page.click("#nav-global-location-popover-link", timeout=10000)
+        continue_shopping(page)
+        # The cookie banner can appear a moment after load and sits on top of the header.
+        try:
+            page.click("#sp-cc-accept", timeout=6000)
+        except Exception:
+            pass
+        page.locator("#nav-global-location-popover-link, #glow-ingress-block").first.click(timeout=10000)
         page.wait_for_selector("#GLUXZipUpdateInput", timeout=10000)
         page.fill("#GLUXZipUpdateInput", AMAZON_ZIPS[domain])
         page.click("#GLUXZipUpdate", timeout=5000)
@@ -189,7 +193,27 @@ def set_amazon_location(page, domain):
         where = (page.text_content("#glow-ingress-line2", timeout=5000) or "").strip()
         log(f"{domain}: bezorglocatie ingesteld -> {where!r}")
     except Exception as e:
-        log(f"WARNING {domain}: bezorglocatie instellen mislukt ({str(e).splitlines()[0][:120]})")
+        try:
+            diag = (f"title={page.title()[:50]!r} "
+                    f"locatielink={bool(page.query_selector('#nav-global-location-popover-link'))} "
+                    f"cookiebanner={bool(page.query_selector('#sp-cc-accept'))}")
+        except Exception:
+            diag = ""
+        log(f"WARNING {domain}: bezorglocatie instellen mislukt ({str(e).splitlines()[0][:100]}) {diag}")
+
+
+def continue_shopping(page):
+    """Amazon sometimes shows a plain 'Continue shopping' interstitial page
+    (no puzzle, just a button) before the real page."""
+    if "validatecaptcha" not in page.content().lower():
+        return False
+    btn = page.query_selector("form[action*='validateCaptcha'] button, form[action*='validateCaptcha'] input[type=submit]")
+    if not btn:
+        return False
+    btn.click()
+    page.wait_for_load_state("domcontentloaded", timeout=20000)
+    page.wait_for_timeout(2000)
+    return True
 
 
 def fetch_one(page, product):
@@ -203,14 +227,9 @@ def fetch_one(page, product):
         status = resp.status if resp else 0
 
         # Amazon's soft bot check: a "Doorgaan met winkelen / Continue shopping" button.
-        if "amazon." in page.url and "validatecaptcha" in html.lower():
-            btn = page.query_selector("form[action*='validateCaptcha'] button, form[action*='validateCaptcha'] input[type=submit]")
-            if btn:
-                btn.click()
-                page.wait_for_load_state("domcontentloaded", timeout=20000)
-                page.wait_for_timeout(2000)
-                html = page.content()
-                status = 200
+        if "amazon." in page.url and continue_shopping(page):
+            html = page.content()
+            status = 200
 
         result = detect.analyze(html, page.url, status, product)
         if result["status"] == detect.UNKNOWN and not product.get("queue_only"):
