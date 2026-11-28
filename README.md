@@ -2,8 +2,8 @@
 
 Controleert elke 10 minuten automatisch de PS5-productpagina's van legitieme Nederlandse
 (en Duitse Amazon-)winkels en stuurt meteen een melding zodra er één te bestellen is voor een
-normale prijs. Werkt hetzelfde als de Malaga-ticketwatcher: GitHub Actions + **ntfy.sh**-push,
-met daarnaast optioneel **e-mail** en **WhatsApp**.
+normale prijs. Werkt hetzelfde als de Malaga-ticketwatcher: GitHub Actions + **ntfy.sh**-push.
+
 
 ## Marktsituatie (onderzoek van 28 november 2026)
 
@@ -50,23 +50,8 @@ Voorraad-meldingen hebben de hoogste prioriteit (ook geluid bij "niet storen", a
 telefooninstellingen). Elke ochtend na 9:00 komt er een stille "draait nog"-melding, zodat je weet dat de
 watcher werkt.
 
-### E-mail en WhatsApp (optioneel, via GitHub-secrets)
-Ga naar **Settings → Secrets and variables → Actions → New repository secret** in deze repo:
-
-| Secret | Waarde | Effect |
-|---|---|---|
-| `NOTIFY_EMAIL` | je e-mailadres | voorraadmelding per mail (via ntfy.sh, zonder verdere instellingen) |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | bijv. `smtp.gmail.com`, `587`, je Gmail, een [app-wachtwoord](https://myaccount.google.com/apppasswords) | optioneel: mail via je eigen account in plaats van ntfy (betrouwbaarder, belandt minder snel in spam) |
-| `WHATSAPP_PHONE` | je nummer, bijv. `+316xxxxxxxx` | voorraadmelding via WhatsApp |
-| `CALLMEBOT_APIKEY` | de key die je van CallMeBot krijgt | nodig voor WhatsApp |
-
-WhatsApp-key aanvragen: volg de stappen op
-[callmebot.com](https://www.callmebot.com/blog/free-api-whatsapp-messages/). Je voegt het CallMeBot-nummer
-dat daar staat toe als WhatsApp-contact en stuurt `I allow callmebot to send me messages`. Binnen een
-paar minuten krijg je je API-key terug.
-
-Daarna testen: **Actions → "Send test notification" → Run workflow**. Je hoort dan op alle
-ingestelde kanalen een test-"op voorraad"-melding te krijgen.
+### Testen
+**Actions → "Send test notification" → Run workflow** stuurt een nep-"op voorraad"-melding naar het topic.
 
 ## Hoe het werkt
 

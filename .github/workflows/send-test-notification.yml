@@ -2,6 +2,9 @@ name: Send test notification
 
 on:
   workflow_dispatch: {}
+  push:
+    paths:
+      - .github/workflows/send-test-notification.yml
 
 env:
   NTFY_TOPIC: "ps5-alert-1d0b4568"
@@ -16,13 +19,5 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install requests beautifulsoup4
-      - name: Send a fake "in stock" alert through every configured channel
-        env:
-          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
-          SMTP_HOST: ${{ secrets.SMTP_HOST }}
-          SMTP_PORT: ${{ secrets.SMTP_PORT }}
-          SMTP_USER: ${{ secrets.SMTP_USER }}
-          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-          WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
-          CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
+      - name: Send a fake "in stock" alert to the ntfy topic
         run: python watcher.py --test-alert

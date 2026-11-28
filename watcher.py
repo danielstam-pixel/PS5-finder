@@ -5,22 +5,14 @@ PS5 stock watcher: loads every product page in products.json with a real
 now (see detect.py), and sends an alert the moment that flips from "no"
 to "yes" at an acceptable price.
 
-Alert channels (any combination; configured with environment variables /
-GitHub secrets):
-  NTFY_TOPIC                       push notification via ntfy.sh (same as the Malaga watcher)
-  NOTIFY_EMAIL                     e-mail; via SMTP_* if those are set, otherwise ntfy.sh's e-mail relay
-  SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD   optional own mail server (e.g. Gmail app password)
-  WHATSAPP_PHONE, CALLMEBOT_APIKEY WhatsApp via CallMeBot (free)
-
-Only stock alerts go to e-mail/WhatsApp; status/heartbeat messages stay on ntfy.
+Alerts are push notifications via ntfy.sh (topic in NTFY_TOPIC), the same
+as the Malaga ticket watcher.
 """
 import json
 import os
-import smtplib
 import sys
 import time
-from datetime import datetime, timezone
-from email.mime.text import MIMEText
+from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -82,7 +74,7 @@ def decide(product, result, prev):
     return entry, events
 
 
-def ntfy(title, message, priority=3, click=None, tags=None, email=None):
+def ntfy(title, message, priority=3, click=None, tags=None):
     topic = os.environ.get("NTFY_TOPIC")
     if not topic:
         log("  (NTFY_TOPIC niet gezet, push overgeslagen)")
@@ -92,46 +84,11 @@ def ntfy(title, message, priority=3, click=None, tags=None, email=None):
         body["click"] = click
     if tags:
         body["tags"] = tags
-    if email:
-        body["email"] = email
     try:
         r = requests.post(NTFY_SERVER + "/", json=body, timeout=15)
         log(f"  ntfy -> HTTP {r.status_code}")
     except Exception as e:
         log(f"  WARNING ntfy mislukt: {e}")
-
-
-def send_email(subject, text):
-    to = os.environ.get("NOTIFY_EMAIL")
-    host = os.environ.get("SMTP_HOST")
-    if not (to and host):
-        return False
-    msg = MIMEText(text, "plain", "utf-8")
-    msg["Subject"] = subject
-    msg["From"] = os.environ.get("SMTP_USER", to)
-    msg["To"] = to
-    try:
-        with smtplib.SMTP(host, int(os.environ.get("SMTP_PORT", "587")), timeout=20) as s:
-            s.starttls()
-            s.login(os.environ["SMTP_USER"], os.environ["SMTP_PASSWORD"])
-            s.send_message(msg)
-        log("  e-mail (SMTP) verstuurd")
-        return True
-    except Exception as e:
-        log(f"  WARNING e-mail via SMTP mislukt: {e}")
-        return False
-
-
-def send_whatsapp(text):
-    phone, key = os.environ.get("WHATSAPP_PHONE"), os.environ.get("CALLMEBOT_APIKEY")
-    if not (phone and key):
-        return
-    try:
-        r = requests.get("https://api.callmebot.com/whatsapp.php",
-                         params={"phone": phone, "text": text, "apikey": key}, timeout=20)
-        log(f"  WhatsApp (CallMeBot) -> HTTP {r.status_code}")
-    except Exception as e:
-        log(f"  WARNING WhatsApp mislukt: {e}")
 
 
 def stock_alert(product, result):
@@ -147,11 +104,7 @@ def stock_alert(product, result):
         text = f"{product['model']} - {product['shop']} - {price}{seller}\nNu bestellen: {product['url']}"
     log(f"  ALERT: {title}")
 
-    email = os.environ.get("NOTIFY_EMAIL")
-    smtp_sent = send_email(title, text)
-    ntfy(title, text, priority=5, click=product["url"], tags=["video_game", "rotating_light"],
-         email=None if smtp_sent or not email else email)
-    send_whatsapp(f"{title}\n{text}")
+    ntfy(title, text, priority=5, click=product["url"], tags=["video_game", "rotating_light"])
 
 
 def health_alert(product, result):
