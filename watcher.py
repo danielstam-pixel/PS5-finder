@@ -176,20 +176,34 @@ def set_amazon_location(page, domain, attempts=2):
             except Exception:
                 pass
             page.locator("#nav-global-location-popover-link, #glow-ingress-block").first.click(timeout=10000)
-            page.wait_for_selector("#GLUXZipUpdateInput, #GLUXZipUpdateInput_0", timeout=10000)
+            page.wait_for_selector("#GLUXZipUpdateInput:visible, #GLUXZipUpdateInput_0:visible", timeout=10000)
+            # The popover loads its content asynchronously; a fill that lands
+            # before it's ready is wiped (Amazon then says "enter a valid
+            # postcode" and sends nothing). Type into the visible field and
+            # check the value really stuck before applying.
             if page.query_selector("#GLUXZipUpdateInput_0"):
                 # Amazon.nl: postcode split into digits + letters fields.
                 digits, _, letters = zip_code.partition(" ")
-                page.fill("#GLUXZipUpdateInput_0", digits)
-                page.fill("#GLUXZipUpdateInput_1", letters)
+                fields = [("#GLUXZipUpdateInput_0", digits), ("#GLUXZipUpdateInput_1", letters)]
             else:
-                page.fill("#GLUXZipUpdateInput", zip_code)
+                fields = [("#GLUXZipUpdateInput", zip_code)]
+            page.wait_for_timeout(1500)
+            for sel, value in fields:
+                box = page.locator(f"{sel}:visible").first
+                for _ in range(3):
+                    box.click(timeout=5000)
+                    box.fill("")
+                    box.press_sequentially(value, delay=60)
+                    if box.input_value() == value:
+                        break
+                    page.wait_for_timeout(1000)
+            typed = " ".join(page.locator(f"{sel}:visible").first.input_value() for sel, _ in fields)
             # Wait for Amazon to actually store the address before reloading;
             # reloading too early is what made it silently stay on the US.
-            answer = "geen address-change antwoord"
+            answer = f"geen address-change antwoord (veld bevatte {typed!r})"
             try:
                 with page.expect_response(lambda r: "address-change" in r.url, timeout=15000) as info:
-                    page.click("#GLUXZipUpdate", timeout=5000)
+                    page.locator("#GLUXZipUpdate input:visible, #GLUXZipUpdate:visible").first.click(timeout=5000)
                 resp = info.value
                 try:
                     body = resp.text()[:160].replace("\n", " ")
