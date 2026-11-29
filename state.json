@@ -3,7 +3,7 @@
   "products": {
     "amazon-de-pro": {
       "alertable": false,
-      "fail_streak": 1,
+      "fail_streak": 2,
       "price": null,
       "status": "UNKNOWN"
     },
@@ -15,19 +15,19 @@
     },
     "amazon-de-slim-digital-2023": {
       "alertable": false,
-      "fail_streak": 1,
+      "fail_streak": 2,
       "price": null,
       "status": "UNKNOWN"
     },
     "amazon-de-slim-disc": {
       "alertable": false,
-      "fail_streak": 1,
+      "fail_streak": 2,
       "price": null,
       "status": "UNKNOWN"
     },
     "amazon-de-slim-disc-2023": {
       "alertable": false,
-      "fail_streak": 1,
+      "fail_streak": 2,
       "price": null,
       "status": "UNKNOWN"
     },
@@ -40,8 +40,8 @@
     "amazon-es-slim-digital": {
       "alertable": false,
       "fail_streak": 0,
-      "price": null,
-      "status": "OUT_OF_STOCK"
+      "price": 1170.0,
+      "status": "IN_STOCK"
     },
     "amazon-es-slim-digital-2023": {
       "alertable": false,
