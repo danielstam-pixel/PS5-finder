@@ -118,18 +118,21 @@ def fetch_all(products):
                                       viewport={"width": 1400, "height": 1000},
                                       extra_http_headers={"Accept-Language": "nl-NL,nl;q=0.9,en;q=0.8"})
         page = context.new_page()
-        located, retried = set(), set()
+        located = {}  # domain -> was the local delivery address really applied?
         for product in products:
             domain = amazon_domain(product["url"])
             if domain and domain not in located:
-                located.add(domain)
-                set_amazon_location(page, domain)
+                located[domain] = set_amazon_location(page, domain)
             result = fetch_one(page, product)
-            if domain and result.get("note", "").startswith("bezorglocatie") and domain not in retried:
-                # Amazon dropped the delivery address (happens now and then on .de): set it once more.
-                retried.add(domain)
-                set_amazon_location(page, domain)
+            if domain and result.get("note", "").startswith("bezorglocatie") and located.get(domain):
+                # Amazon dropped the address mid-run: set it once more and re-check.
+                located[domain] = set_amazon_location(page, domain)
                 result = fetch_one(page, product)
+            if domain and not located[domain] and domain in LOCATION_REQUIRED \
+                    and result["status"] == detect.OUT_OF_STOCK:
+                # With a US address Amazon shows "unavailable" for items it won't
+                # export, so "sold out" is not trustworthy here. In-stock still is.
+                result = dict(result, status=detect.UNKNOWN, note="bezorglocatie niet ingesteld; " + result.get("note", ""))
             results.append((product, result))
             time.sleep(1.5)
         browser.close()
@@ -140,6 +143,9 @@ def fetch_all(products):
 # box. GitHub's runners are in the US, so without it Amazon.de/.fr/.es assume a
 # US address and hide the buy box ("can't be shipped to your location").
 AMAZON_ZIPS = {"amazon.nl": "1012 AB", "amazon.de": "10115", "amazon.fr": "75001", "amazon.es": "28001"}
+# Stores whose "unavailable" can't be trusted without a local address (Amazon.nl
+# shows NL stock fine without one; its postcode box doesn't open for the runner).
+LOCATION_REQUIRED = {"amazon.de", "amazon.fr", "amazon.es"}
 
 
 def amazon_domain(url):
@@ -149,42 +155,69 @@ def amazon_domain(url):
     return None
 
 
-def set_amazon_location(page, domain):
-    try:
-        page.goto(f"https://www.{domain}/", wait_until="domcontentloaded", timeout=40000)
-        continue_shopping(page)
-        # The cookie banner can appear a moment after load and sits on top of the header.
+def location_applied(where, zip_code):
+    """Amazon's header shows e.g. '10115 Berlin' once the postcode is applied,
+    or still 'Verenigde Staten' when it silently ignored the update."""
+    digits = zip_code.split(" ")[0]
+    return digits in (where or "")
+
+
+def set_amazon_location(page, domain, attempts=2):
+    """Set a domestic delivery postcode via Amazon's normal 'deliver to' box.
+    Returns True only when the header afterwards really shows that postcode."""
+    zip_code = AMAZON_ZIPS[domain]
+    for attempt in range(1, attempts + 1):
         try:
-            page.click("#sp-cc-accept", timeout=6000)
-        except Exception:
-            pass
-        page.locator("#nav-global-location-popover-link, #glow-ingress-block").first.click(timeout=10000)
-        page.wait_for_selector("#GLUXZipUpdateInput, #GLUXZipUpdateInput_0", timeout=10000)
-        zip_code = AMAZON_ZIPS[domain]
-        if page.query_selector("#GLUXZipUpdateInput_0"):
-            # Amazon.nl: postcode split into digits + letters fields.
-            digits, _, letters = zip_code.partition(" ")
-            page.fill("#GLUXZipUpdateInput_0", digits)
-            page.fill("#GLUXZipUpdateInput_1", letters)
-        else:
-            page.fill("#GLUXZipUpdateInput", zip_code)
-        page.click("#GLUXZipUpdate", timeout=5000)
-        page.wait_for_timeout(2500)
-        try:
-            page.reload(wait_until="domcontentloaded", timeout=40000)
-        except Exception:
-            # Some stores reload the page themselves right after the update.
-            page.wait_for_load_state("domcontentloaded", timeout=20000)
-        where = (page.text_content("#glow-ingress-line2", timeout=5000) or "").strip()
-        log(f"{domain}: bezorglocatie ingesteld -> {where!r}")
-    except Exception as e:
-        try:
-            diag = (f"title={page.title()[:50]!r} "
-                    f"locatielink={bool(page.query_selector('#nav-global-location-popover-link'))} "
-                    f"cookiebanner={bool(page.query_selector('#sp-cc-accept'))}")
-        except Exception:
-            diag = ""
-        log(f"WARNING {domain}: bezorglocatie instellen mislukt ({str(e).splitlines()[0][:100]}) {diag}")
+            page.goto(f"https://www.{domain}/", wait_until="domcontentloaded", timeout=40000)
+            continue_shopping(page)
+            # The cookie banner can appear a moment after load and sits on top of the header.
+            try:
+                page.click("#sp-cc-accept", timeout=6000)
+            except Exception:
+                pass
+            page.locator("#nav-global-location-popover-link, #glow-ingress-block").first.click(timeout=10000)
+            page.wait_for_selector("#GLUXZipUpdateInput, #GLUXZipUpdateInput_0", timeout=10000)
+            if page.query_selector("#GLUXZipUpdateInput_0"):
+                # Amazon.nl: postcode split into digits + letters fields.
+                digits, _, letters = zip_code.partition(" ")
+                page.fill("#GLUXZipUpdateInput_0", digits)
+                page.fill("#GLUXZipUpdateInput_1", letters)
+            else:
+                page.fill("#GLUXZipUpdateInput", zip_code)
+            # Wait for Amazon to actually store the address before reloading;
+            # reloading too early is what made it silently stay on the US.
+            try:
+                with page.expect_response(lambda r: "address-change" in r.url, timeout=15000):
+                    page.click("#GLUXZipUpdate", timeout=5000)
+            except Exception:
+                page.wait_for_timeout(3000)
+            for sel in ("#GLUXConfirmClose", "button[name='glowDoneButton']", ".a-popover-footer .a-button-primary"):
+                try:
+                    page.click(sel, timeout=2000)
+                    break
+                except Exception:
+                    pass
+            page.wait_for_timeout(1500)
+            try:
+                page.reload(wait_until="domcontentloaded", timeout=40000)
+            except Exception:
+                # Some stores reload the page themselves right after the update.
+                page.wait_for_load_state("domcontentloaded", timeout=20000)
+            where = (page.text_content("#glow-ingress-line2", timeout=5000) or "").strip()
+            if location_applied(where, zip_code):
+                log(f"{domain}: bezorglocatie ingesteld -> {where!r}")
+                return True
+            log(f"{domain}: poging {attempt}: postcode niet overgenomen (header toont {where!r})")
+        except Exception as e:
+            try:
+                diag = (f"title={page.title()[:50]!r} "
+                        f"locatielink={bool(page.query_selector('#nav-global-location-popover-link'))} "
+                        f"cookiebanner={bool(page.query_selector('#sp-cc-accept'))}")
+            except Exception:
+                diag = ""
+            log(f"{domain}: poging {attempt}: bezorglocatie instellen mislukt "
+                f"({str(e).splitlines()[0][:100]}) {diag}")
+    return False
 
 
 def continue_shopping(page):

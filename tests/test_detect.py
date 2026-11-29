@@ -164,3 +164,13 @@ def test_amazon_seller_rules():
 def test_seller_rule_only_for_amazon():
     p = {"id": "c", "max_price": 650, "url": "https://www.coolblue.nl/product/1"}
     assert watcher.is_alertable(p, {"status": detect.IN_STOCK, "price": 599.0})
+
+
+def test_location_applied_detects_silent_us_fallback():
+    assert watcher.location_applied("10115 Berlin‌", "10115")
+    assert watcher.location_applied("Madrid 28001‌", "28001")
+    assert watcher.location_applied("1012 Amsterdam", "1012 AB")
+    assert not watcher.location_applied("Verenigde Staten", "10115")
+    assert not watcher.location_applied("Estados Unidos", "28001")
+    assert not watcher.location_applied("Actualizar ubicación", "28001")
+    assert not watcher.location_applied("", "75001")
