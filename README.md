@@ -50,8 +50,8 @@ ps5-alert-1d0b4568
 ```
 
 Voorraad-meldingen hebben de hoogste prioriteit (ook geluid bij "niet storen", afhankelijk van je
-telefooninstellingen). Elke ochtend na 9:00 komt er een stille "draait nog"-melding, zodat je weet dat de
-watcher werkt.
+telefooninstellingen). Je krijgt **alleen** een melding als er een PS5 te koop is (of de PS Direct-wachtrij
+opengaat): geen status- of foutmeldingen. Wil je zien of de watcher draait, kijk dan in de Actions-tab.
 
 ### Testen
 **Actions → "Send test notification" → Run workflow** stuurt een nep-"op voorraad"-melding naar het topic.
@@ -66,7 +66,8 @@ watcher werkt.
   - PS Direct: wachtrij (Queue-it) = drop bezig = directe melding.
 - Je krijgt alleen een melding bij de **overgang** van "niet te koop" naar "te koop" voor een prijs ≤ max. Je krijgt dus
   geen spam elke 10 minuten zolang iets op voorraad blijft.
-- Blokkeert een winkel de checker ruim 2 uur lang (captcha/bot-detectie), dan krijg je één melding met lage prioriteit.
+- Kan een pagina even niet gelezen worden (captcha, bezorglocatie), dan blijft de laatst bekende status staan.
+  Daar krijg je geen melding van; het staat alleen in de log van de run.
 - De status wordt bijgehouden in `state.json` (de workflow commit die zelf).
 
 ## Aanpassen

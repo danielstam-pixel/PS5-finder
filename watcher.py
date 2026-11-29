@@ -26,11 +26,6 @@ STATE_FILE = Path(os.environ.get("STATE_FILE", ROOT / "state.json"))
 NTFY_SERVER = os.environ.get("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
 AMS = ZoneInfo("Europe/Amsterdam")
 
-# Consecutive blocked/unknown checks for one page before a "needs attention"
-# notice is sent (at a 10-minute cadence 12 = ~2 hours).
-HEALTH_THRESHOLD = int(os.environ.get("HEALTH_THRESHOLD", "12"))
-HEARTBEAT_HOUR = int(os.environ.get("HEARTBEAT_HOUR", "9"))
-
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 
@@ -58,27 +53,22 @@ def is_alertable(product, result):
     return result["status"] in detect.ORDERABLE and skip_reason(product, result) is None
 
 
+# Statuses where the page couldn't be read this time; they say nothing about stock.
+INCONCLUSIVE = {detect.UNKNOWN, detect.BLOCKED, detect.ERROR}
+
+
 def decide(product, result, prev):
-    """Return (new_state_entry, events) for one product. events: list of 'stock'|'health'."""
+    """Return (new_state_entry, events). The only event is 'stock': a PS5 that
+    just became orderable at an acceptable price. Nothing else is ever sent."""
     prev = prev or {}
-    events = []
-    alertable = is_alertable(product, result)
-    if alertable and not prev.get("alertable"):
-        events.append("stock")
-
-    unhealthy = result["status"] in (detect.BLOCKED, detect.ERROR) or (
-        result["status"] == detect.UNKNOWN and not product.get("queue_only"))
-    # Capped so a permanently blocked page stops changing state.json every run.
-    streak = min(prev.get("fail_streak", 0) + 1, HEALTH_THRESHOLD + 1) if unhealthy else 0
-    if streak == HEALTH_THRESHOLD:
-        events.append("health")
-
-    entry = {
-        "status": result["status"],
-        "alertable": alertable,
-        "price": result.get("price"),
-        "fail_streak": streak,
-    }
+    if result["status"] in INCONCLUSIVE:
+        # Keep the last known verdict, so a page that is briefly unreadable
+        # doesn't trigger a duplicate alert once it can be read again.
+        alertable = bool(prev.get("alertable"))
+    else:
+        alertable = is_alertable(product, result)
+    events = ["stock"] if alertable and not prev.get("alertable") else []
+    entry = {"status": result["status"], "alertable": alertable, "price": result.get("price")}
     return entry, events
 
 
@@ -115,28 +105,6 @@ def stock_alert(product, result):
     ntfy(title, text, priority=5, click=product["url"], tags=["video_game", "rotating_light"])
 
 
-def health_alert(product, result):
-    ntfy(f"PS5-watcher: {product['shop']} niet te controleren",
-         f"{product['model']} bij {product['shop']} kon {HEALTH_THRESHOLD}x achter elkaar niet "
-         f"gelezen worden ({result['status']}: {result.get('note')}). Mogelijk blokkeert de site "
-         f"de checker of is de URL veranderd. Andere winkels worden gewoon verder gecontroleerd.\n"
-         f"{product['url']}", priority=2, tags=["warning"])
-
-
-def maybe_heartbeat(state, results):
-    now = datetime.now(AMS)
-    today = now.date().isoformat()
-    if now.hour < HEARTBEAT_HOUR or state.get("last_heartbeat") == today:
-        return
-    state["last_heartbeat"] = today
-    counts = {}
-    for _, r in results:
-        counts[r["status"]] = counts.get(r["status"], 0) + 1
-    summary = ", ".join(f"{k}: {v}" for k, v in sorted(counts.items()))
-    ntfy("PS5-watcher draait nog", f"Dagelijkse check-in. {len(results)} pagina's gecontroleerd ({summary}).",
-         priority=1, tags=["heavy_check_mark"])
-
-
 # --------------------------------------------------------------------------- fetching
 
 def fetch_all(products):
@@ -150,13 +118,19 @@ def fetch_all(products):
                                       viewport={"width": 1400, "height": 1000},
                                       extra_http_headers={"Accept-Language": "nl-NL,nl;q=0.9,en;q=0.8"})
         page = context.new_page()
-        located = set()
+        located, retried = set(), set()
         for product in products:
             domain = amazon_domain(product["url"])
             if domain and domain not in located:
                 located.add(domain)
                 set_amazon_location(page, domain)
-            results.append((product, fetch_one(page, product)))
+            result = fetch_one(page, product)
+            if domain and result.get("note", "").startswith("bezorglocatie") and domain not in retried:
+                # Amazon dropped the delivery address (happens now and then on .de): set it once more.
+                retried.add(domain)
+                set_amazon_location(page, domain)
+                result = fetch_one(page, product)
+            results.append((product, result))
             time.sleep(1.5)
         browser.close()
     return results
@@ -262,7 +236,7 @@ def load_json(path, default):
 def main():
     products = [p for p in load_json(PRODUCTS_FILE, {}).get("products", []) if p.get("enabled", True)]
     state = load_json(STATE_FILE, {})
-    state.setdefault("products", {})
+    state = {"products": state.get("products", {})}
 
     if "--test-alert" in sys.argv:
         stock_alert({"shop": "Testwinkel", "model": "PS5 (TEST)", "url": "https://ntfy.sh"},
@@ -280,13 +254,10 @@ def main():
             log(f"    -> {skip_reason(product, result)}, geen melding")
         if "stock" in events:
             stock_alert(product, result)
-        if "health" in events:
-            health_alert(product, result)
         state["products"][product["id"]] = entry
 
     known = {p["id"] for p in products}
     state["products"] = {k: v for k, v in state["products"].items() if k in known}
-    maybe_heartbeat(state, results)
     STATE_FILE.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
 
 

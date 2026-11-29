@@ -89,14 +89,26 @@ def test_decide_alerts_once_and_respects_max_price():
     assert ev == []  # scalper price
 
 
-def test_decide_health_fires_once():
+def test_only_stock_alerts_never_status_messages():
     p = {"id": "a", "max_price": 650}
-    prev, fired = None, 0
-    for _ in range(watcher.HEALTH_THRESHOLD + 5):
-        prev, ev = watcher.decide(p, {"status": detect.BLOCKED, "price": None}, prev)
-        fired += ev.count("health")
-    assert fired == 1
+    prev = None
+    for status in (detect.BLOCKED, detect.UNKNOWN, detect.ERROR) * 20:
+        prev, ev = watcher.decide(p, {"status": status, "price": None}, prev)
+        assert ev == []
 
+
+def test_unreadable_page_does_not_cause_duplicate_alert():
+    p = {"id": "a", "max_price": 650}
+    ok = {"status": detect.IN_STOCK, "price": 599.99}
+    prev, ev = watcher.decide(p, ok, None)
+    assert ev == ["stock"]
+    prev, ev = watcher.decide(p, {"status": detect.UNKNOWN, "price": None}, prev)
+    assert ev == []
+    prev, ev = watcher.decide(p, ok, prev)
+    assert ev == []  # still the same availability, no second alert
+    prev, ev = watcher.decide(p, {"status": detect.OUT_OF_STOCK, "price": 599.99}, prev)
+    prev, ev = watcher.decide(p, ok, prev)
+    assert ev == ["stock"]  # genuinely back in stock -> alert again
 
 def test_amazon_fr_es_out_of_stock():
     for txt, host in (("Actuellement indisponible.", "amazon.fr"), ("Temporalmente sin stock.", "amazon.es"),
