@@ -1,153 +1,127 @@
 {
-  "last_heartbeat": "2026-11-29",
   "products": {
     "amazon-de-pro": {
       "alertable": false,
-      "fail_streak": 0,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "UNKNOWN"
     },
     "amazon-de-slim-digital": {
       "alertable": false,
-      "fail_streak": 0,
-      "price": 1097.7,
-      "status": "IN_STOCK"
+      "price": null,
+      "status": "OUT_OF_STOCK"
     },
     "amazon-de-slim-digital-2023": {
       "alertable": false,
-      "fail_streak": 0,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "UNKNOWN"
     },
     "amazon-de-slim-disc": {
       "alertable": false,
-      "fail_streak": 0,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "UNKNOWN"
     },
     "amazon-de-slim-disc-2023": {
       "alertable": false,
-      "fail_streak": 0,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "UNKNOWN"
     },
     "amazon-es-pro": {
       "alertable": false,
-      "fail_streak": 0,
       "price": null,
       "status": "OUT_OF_STOCK"
     },
     "amazon-es-slim-digital": {
       "alertable": false,
-      "fail_streak": 0,
       "price": null,
       "status": "OUT_OF_STOCK"
     },
     "amazon-es-slim-digital-2023": {
       "alertable": false,
-      "fail_streak": 0,
       "price": null,
       "status": "OUT_OF_STOCK"
     },
     "amazon-es-slim-disc": {
       "alertable": false,
-      "fail_streak": 0,
       "price": null,
       "status": "OUT_OF_STOCK"
     },
     "amazon-es-slim-disc-2023": {
       "alertable": false,
-      "fail_streak": 0,
       "price": null,
       "status": "OUT_OF_STOCK"
     },
     "amazon-fr-pro": {
       "alertable": false,
-      "fail_streak": 0,
       "price": null,
       "status": "OUT_OF_STOCK"
     },
     "amazon-fr-slim-digital": {
       "alertable": false,
-      "fail_streak": 0,
       "price": null,
       "status": "OUT_OF_STOCK"
     },
     "amazon-fr-slim-digital-2023": {
       "alertable": false,
-      "fail_streak": 0,
       "price": null,
       "status": "OUT_OF_STOCK"
     },
     "amazon-fr-slim-disc": {
       "alertable": false,
-      "fail_streak": 0,
       "price": null,
       "status": "OUT_OF_STOCK"
     },
     "amazon-fr-slim-disc-2023": {
       "alertable": false,
-      "fail_streak": 0,
       "price": null,
       "status": "OUT_OF_STOCK"
     },
     "amazon-nl-pro": {
       "alertable": false,
-      "fail_streak": 0,
       "price": 1899.99,
       "status": "IN_STOCK"
     },
     "amazon-nl-slim-digital": {
       "alertable": false,
-      "fail_streak": 0,
       "price": 1179.99,
       "status": "IN_STOCK"
     },
     "amazon-nl-slim-digital-2023": {
       "alertable": false,
-      "fail_streak": 0,
       "price": null,
       "status": "OUT_OF_STOCK"
     },
     "amazon-nl-slim-disc": {
       "alertable": false,
-      "fail_streak": 0,
       "price": 1279.0,
       "status": "IN_STOCK"
     },
     "amazon-nl-slim-disc-2023": {
       "alertable": false,
-      "fail_streak": 0,
       "price": null,
       "status": "OUT_OF_STOCK"
     },
     "coolblue-pro": {
       "alertable": false,
-      "fail_streak": 0,
       "price": 1599.0,
       "status": "OUT_OF_STOCK"
     },
     "coolblue-slim-digital": {
       "alertable": false,
-      "fail_streak": 0,
       "price": 804.0,
       "status": "OUT_OF_STOCK"
     },
     "coolblue-slim-disc": {
       "alertable": false,
-      "fail_streak": 0,
       "price": 857.0,
       "status": "OUT_OF_STOCK"
     },
     "psdirect-hardware": {
       "alertable": false,
-      "fail_streak": 0,
       "price": null,
       "status": "UNKNOWN"
     },
     "psdirect-pro": {
       "alertable": false,
-      "fail_streak": 0,
       "price": 899.99,
       "status": "OUT_OF_STOCK"
     }
