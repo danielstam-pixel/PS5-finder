@@ -28,52 +28,52 @@
     "amazon-es-pro": {
       "alertable": false,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "UNKNOWN"
     },
     "amazon-es-slim-digital": {
       "alertable": false,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "UNKNOWN"
     },
     "amazon-es-slim-digital-2023": {
       "alertable": false,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "UNKNOWN"
     },
     "amazon-es-slim-disc": {
       "alertable": false,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "UNKNOWN"
     },
     "amazon-es-slim-disc-2023": {
       "alertable": false,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "UNKNOWN"
     },
     "amazon-fr-pro": {
       "alertable": false,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-fr-slim-digital": {
       "alertable": false,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-fr-slim-digital-2023": {
       "alertable": false,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-fr-slim-disc": {
       "alertable": false,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-fr-slim-disc-2023": {
       "alertable": false,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-nl-pro": {
       "alertable": false,
