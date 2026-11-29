@@ -3,27 +3,27 @@
     "amazon-de-pro": {
       "alertable": false,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "UNKNOWN"
     },
     "amazon-de-slim-digital": {
       "alertable": false,
-      "price": 1097.7,
-      "status": "IN_STOCK"
+      "price": null,
+      "status": "UNKNOWN"
     },
     "amazon-de-slim-digital-2023": {
       "alertable": false,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "UNKNOWN"
     },
     "amazon-de-slim-disc": {
       "alertable": false,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "UNKNOWN"
     },
     "amazon-de-slim-disc-2023": {
       "alertable": false,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "UNKNOWN"
     },
     "amazon-es-pro": {
       "alertable": false,
@@ -82,7 +82,7 @@
     },
     "amazon-nl-slim-digital": {
       "alertable": false,
-      "price": 1179.99,
+      "price": 1169.0,
       "status": "IN_STOCK"
     },
     "amazon-nl-slim-digital-2023": {
