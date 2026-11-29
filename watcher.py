@@ -186,11 +186,22 @@ def set_amazon_location(page, domain, attempts=2):
                 page.fill("#GLUXZipUpdateInput", zip_code)
             # Wait for Amazon to actually store the address before reloading;
             # reloading too early is what made it silently stay on the US.
+            answer = "geen address-change antwoord"
             try:
-                with page.expect_response(lambda r: "address-change" in r.url, timeout=15000):
+                with page.expect_response(lambda r: "address-change" in r.url, timeout=15000) as info:
                     page.click("#GLUXZipUpdate", timeout=5000)
+                resp = info.value
+                try:
+                    body = resp.text()[:160].replace("\n", " ")
+                except Exception:
+                    body = "?"
+                answer = f"HTTP {resp.status} {body}"
             except Exception:
                 page.wait_for_timeout(3000)
+            try:
+                err = (page.text_content("#GLUXZipError, .a-alert-content", timeout=1000) or "").strip()[:100]
+            except Exception:
+                err = ""
             for sel in ("#GLUXConfirmClose", "button[name='glowDoneButton']", ".a-popover-footer .a-button-primary"):
                 try:
                     page.click(sel, timeout=2000)
@@ -207,7 +218,8 @@ def set_amazon_location(page, domain, attempts=2):
             if location_applied(where, zip_code):
                 log(f"{domain}: bezorglocatie ingesteld -> {where!r}")
                 return True
-            log(f"{domain}: poging {attempt}: postcode niet overgenomen (header toont {where!r})")
+            log(f"{domain}: poging {attempt}: postcode niet overgenomen (header toont {where!r}; "
+                f"amazon antwoord: {answer}; foutmelding: {err!r})")
         except Exception as e:
             try:
                 diag = (f"title={page.title()[:50]!r} "
