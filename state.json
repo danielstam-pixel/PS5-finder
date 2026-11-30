@@ -7,7 +7,7 @@
     },
     "amazon-de-slim-digital": {
       "alertable": false,
-      "price": 1098.79,
+      "price": 999.0,
       "status": "IN_STOCK"
     },
     "amazon-de-slim-digital-2023": {
@@ -77,8 +77,8 @@
     },
     "amazon-nl-pro": {
       "alertable": false,
-      "price": null,
-      "status": "OUT_OF_STOCK"
+      "price": 1989.99,
+      "status": "IN_STOCK"
     },
     "amazon-nl-slim-digital": {
       "alertable": false,
