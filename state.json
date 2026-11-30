@@ -122,8 +122,8 @@
     },
     "psdirect-pro": {
       "alertable": false,
-      "price": null,
-      "status": "UNKNOWN"
+      "price": 899.99,
+      "status": "OUT_OF_STOCK"
     }
   }
 }
