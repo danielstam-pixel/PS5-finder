@@ -57,7 +57,7 @@
     },
     "amazon-fr-slim-digital": {
       "alertable": false,
-      "price": 1098.99,
+      "price": 1049.99,
       "status": "IN_STOCK"
     },
     "amazon-fr-slim-digital-2023": {
@@ -118,12 +118,12 @@
     "psdirect-hardware": {
       "alertable": false,
       "price": null,
-      "status": "BLOCKED"
+      "status": "UNKNOWN"
     },
     "psdirect-pro": {
       "alertable": false,
-      "price": null,
-      "status": "BLOCKED"
+      "price": 899.99,
+      "status": "OUT_OF_STOCK"
     }
   }
 }
