@@ -67,7 +67,7 @@
     },
     "amazon-fr-slim-disc": {
       "alertable": false,
-      "price": null,
+      "price": 649.99,
       "status": "OUT_OF_STOCK"
     },
     "amazon-fr-slim-disc-2023": {
@@ -122,8 +122,8 @@
     },
     "psdirect-pro": {
       "alertable": false,
-      "price": 899.99,
-      "status": "OUT_OF_STOCK"
+      "price": null,
+      "status": "UNKNOWN"
     }
   }
 }
