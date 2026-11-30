@@ -81,14 +81,21 @@ jobs:
           fi
           # A run already waiting in the queue (e.g. the hourly watchdog)
           # continues the chain; dispatching another would start a second chain.
-          pending=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "$API/runs?status=queued&per_page=5" | python3 -c "import json,sys; print(json.load(sys.stdin).get('total_count', 0))")
-          pending_wait=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "$API/runs?status=pending&per_page=5" | python3 -c "import json,sys; print(json.load(sys.stdin).get('total_count', 0))")
-          if [ "$pending" != "0" ] || [ "$pending_wait" != "0" ]; then
-            echo "Another run is already queued; not dispatching."
+          # Look at the actual run list, not total_count: GitHub sometimes
+          # reports a phantom "1 queued" with no run behind it, which once
+          # stopped the chain for over an hour.
+          waiting=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "$API/runs?per_page=10" | python3 .github/other_waiting_run.py "${{ github.run_id }}")
+          if [ -n "$waiting" ]; then
+            echo "Another run is already waiting ($waiting); not dispatching."
             exit 0
           fi
-          curl -sS -o /dev/null -w "dispatch HTTP %{http_code}\n" -X POST \
-            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "$API/dispatches" -d "{\"ref\":\"${GITHUB_REF_NAME}\"}"
+          for i in 1 2 3 4 5; do
+            code=$(curl -sS -o /dev/null -w "%{http_code}" -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "$API/dispatches" -d "{\"ref\":\"${GITHUB_REF_NAME}\"}" || echo 000)
+            echo "dispatch HTTP $code (poging $i)"
+            [ "$code" = "204" ] && exit 0
+            sleep $(( i * 10 ))
+          done
+          exit 1
