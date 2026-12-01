@@ -32,8 +32,8 @@
     },
     "amazon-es-slim-digital": {
       "alertable": false,
-      "price": null,
-      "status": "OUT_OF_STOCK"
+      "price": 579.01,
+      "status": "IN_STOCK"
     },
     "amazon-es-slim-digital-2023": {
       "alertable": false,
