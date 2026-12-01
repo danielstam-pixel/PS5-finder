@@ -107,8 +107,8 @@
     },
     "coolblue-slim-digital": {
       "alertable": false,
-      "price": null,
-      "status": "UNKNOWN"
+      "price": 804.0,
+      "status": "OUT_OF_STOCK"
     },
     "coolblue-slim-disc": {
       "alertable": false,
