@@ -47,7 +47,14 @@ jobs:
       - name: Install dependencies
         run: |
           pip install -r requirements.txt
-          playwright install --with-deps chromium
+          # Ubuntu's package mirrors occasionally time out; retry instead of
+          # losing the whole 10-minute check.
+          for i in 1 2 3; do
+            playwright install --with-deps chromium && exit 0
+            echo "playwright install failed (poging $i), retrying"
+            sleep $(( i * 15 ))
+          done
+          exit 1
 
       - name: Check shops
         run: python watcher.py
