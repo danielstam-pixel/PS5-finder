@@ -17,8 +17,8 @@
     },
     "amazon-de-slim-disc": {
       "alertable": false,
-      "price": null,
-      "status": "OUT_OF_STOCK"
+      "price": 1171.01,
+      "status": "IN_STOCK"
     },
     "amazon-de-slim-disc-2023": {
       "alertable": false,
@@ -57,7 +57,7 @@
     },
     "amazon-fr-slim-digital": {
       "alertable": false,
-      "price": 1049.0,
+      "price": 1099.99,
       "status": "IN_STOCK"
     },
     "amazon-fr-slim-digital-2023": {
