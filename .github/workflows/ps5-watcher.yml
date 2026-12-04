@@ -53,9 +53,14 @@ jobs:
             # A hung apt mirror once stalled this for 18 minutes; cap each try.
             timeout 180 playwright install --with-deps chromium && exit 0
             echo "playwright install failed or timed out (poging $i), retrying"
+            # An aborted apt run leaves dpkg half-configured and makes the
+            # next try fail instantly (exit 100); repair it first.
+            sudo dpkg --configure -a || true
             sleep $(( i * 15 ))
           done
-          exit 1
+          # Last resort: the browser alone. GitHub's Ubuntu image already has
+          # nearly all of Chromium's system libraries, so this usually works.
+          timeout 180 playwright install chromium
 
       - name: Check shops
         run: python watcher.py
