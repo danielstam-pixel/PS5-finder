@@ -97,8 +97,8 @@
     },
     "amazon-nl-slim-disc-2023": {
       "alertable": false,
-      "price": 1189.0,
-      "status": "IN_STOCK"
+      "price": null,
+      "status": "OUT_OF_STOCK"
     },
     "coolblue-pro": {
       "alertable": false,
@@ -118,12 +118,12 @@
     "psdirect-hardware": {
       "alertable": false,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "BLOCKED"
     },
     "psdirect-pro": {
       "alertable": false,
-      "price": 899.99,
-      "status": "OUT_OF_STOCK"
+      "price": null,
+      "status": "BLOCKED"
     }
   }
 }
