@@ -25,7 +25,7 @@ env:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Record start time
         id: timing
@@ -50,8 +50,9 @@ jobs:
           # Ubuntu's package mirrors occasionally time out; retry instead of
           # losing the whole 10-minute check.
           for i in 1 2 3; do
-            playwright install --with-deps chromium && exit 0
-            echo "playwright install failed (poging $i), retrying"
+            # A hung apt mirror once stalled this for 18 minutes; cap each try.
+            timeout 180 playwright install --with-deps chromium && exit 0
+            echo "playwright install failed or timed out (poging $i), retrying"
             sleep $(( i * 15 ))
           done
           exit 1
