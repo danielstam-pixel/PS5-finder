@@ -118,7 +118,7 @@
     "psdirect-hardware": {
       "alertable": false,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "BLOCKED"
     },
     "psdirect-pro": {
       "alertable": false,
