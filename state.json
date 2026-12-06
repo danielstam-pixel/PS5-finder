@@ -77,8 +77,8 @@
     },
     "amazon-nl-pro": {
       "alertable": false,
-      "price": 1989.99,
-      "status": "IN_STOCK"
+      "price": null,
+      "status": "BLOCKED"
     },
     "amazon-nl-slim-digital": {
       "alertable": false,
