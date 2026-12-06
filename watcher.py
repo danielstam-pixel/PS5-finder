@@ -128,16 +128,25 @@ def fetch_all(products):
                 # Amazon dropped the address mid-run: set it once more and re-check.
                 located[domain] = set_amazon_location(page, domain)
                 result = fetch_one(page, product)
+            if domain and result["status"] == detect.BLOCKED:
+                # Amazon now and then answers with its robot-check page. Don't
+                # try to get around it: just wait a bit and ask once more.
+                time.sleep(BLOCKED_RETRY_WAIT)
+                result = fetch_one(page, product)
             if domain and not located[domain] and domain in LOCATION_REQUIRED \
                     and result["status"] == detect.OUT_OF_STOCK:
                 # With a US address Amazon shows "unavailable" for items it won't
                 # export, so "sold out" is not trustworthy here. In-stock still is.
                 result = dict(result, status=detect.UNKNOWN, note="bezorglocatie niet ingesteld; " + result.get("note", ""))
             results.append((product, result))
-            time.sleep(1.5)
+            # Be gentle with Amazon (fewer robot checks); other shops get 1.5s.
+            time.sleep(AMAZON_PAUSE if domain else 1.5)
         browser.close()
     return results
 
+
+AMAZON_PAUSE = float(os.environ.get("AMAZON_PAUSE", "4"))
+BLOCKED_RETRY_WAIT = float(os.environ.get("BLOCKED_RETRY_WAIT", "20"))
 
 # Domestic postcode per Amazon store, set through Amazon's normal "deliver to"
 # box. GitHub's runners are in the US, so without it Amazon.de/.fr/.es assume a
