@@ -117,12 +117,17 @@ def fetch_all(products):
         context = browser.new_context(user_agent=UA, locale="nl-NL", timezone_id="Europe/Amsterdam",
                                       viewport={"width": 1400, "height": 1000},
                                       extra_http_headers={"Accept-Language": "nl-NL,nl;q=0.9,en;q=0.8"})
+        # Without this, some Playwright calls (content(), title(), ...) can
+        # wait forever when a page's renderer freezes; run 1093 hung 25 min.
+        context.set_default_timeout(30000)
+        context.set_default_navigation_timeout(45000)
         page = context.new_page()
         located = {}  # domain -> was the local delivery address really applied?
         for product in products:
             domain = amazon_domain(product["url"])
             if domain and domain not in located:
                 located[domain] = set_amazon_location(page, domain)
+            log(f"  .. {product['shop']} - {product['model']}")
             result = fetch_one(page, product)
             if domain and result.get("note", "").startswith("bezorglocatie") and located.get(domain):
                 # Amazon dropped the address mid-run: set it once more and re-check.

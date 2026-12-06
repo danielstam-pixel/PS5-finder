@@ -63,7 +63,9 @@ jobs:
           timeout 180 playwright install chromium
 
       - name: Check shops
-        run: python watcher.py
+        # Hard cap so a frozen browser can't eat the whole job; the state
+        # commit and next-run dispatch below still happen.
+        run: timeout 900 python watcher.py
 
       - name: Commit updated state
         if: always()
