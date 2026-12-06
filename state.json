@@ -82,8 +82,8 @@
     },
     "amazon-nl-slim-digital": {
       "alertable": false,
-      "price": 1094.99,
-      "status": "IN_STOCK"
+      "price": null,
+      "status": "BLOCKED"
     },
     "amazon-nl-slim-digital-2023": {
       "alertable": false,
