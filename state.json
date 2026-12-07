@@ -97,8 +97,8 @@
     },
     "amazon-nl-slim-disc-2023": {
       "alertable": false,
-      "price": 1269.99,
-      "status": "IN_STOCK"
+      "price": null,
+      "status": "OUT_OF_STOCK"
     },
     "coolblue-pro": {
       "alertable": false,
