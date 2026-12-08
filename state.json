@@ -77,28 +77,28 @@
     },
     "amazon-nl-pro": {
       "alertable": false,
-      "price": null,
-      "status": "UNKNOWN"
+      "price": 1989.99,
+      "status": "IN_STOCK"
     },
     "amazon-nl-slim-digital": {
       "alertable": false,
-      "price": null,
-      "status": "UNKNOWN"
+      "price": 1090.95,
+      "status": "IN_STOCK"
     },
     "amazon-nl-slim-digital-2023": {
       "alertable": false,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-nl-slim-disc": {
       "alertable": false,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-nl-slim-disc-2023": {
       "alertable": false,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
     },
     "coolblue-pro": {
       "alertable": false,
