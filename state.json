@@ -17,7 +17,7 @@
     },
     "amazon-de-slim-disc": {
       "alertable": false,
-      "price": 1191.47,
+      "price": 1195.82,
       "status": "IN_STOCK"
     },
     "amazon-de-slim-disc-2023": {
@@ -108,7 +108,7 @@
     "coolblue-slim-digital": {
       "alertable": false,
       "price": 849.0,
-      "status": "IN_STOCK"
+      "status": "OUT_OF_STOCK"
     },
     "coolblue-slim-disc": {
       "alertable": false,
