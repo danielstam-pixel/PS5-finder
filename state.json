@@ -7,7 +7,7 @@
     },
     "amazon-de-slim-digital": {
       "alertable": false,
-      "price": 958.0,
+      "price": 960.0,
       "status": "IN_STOCK"
     },
     "amazon-de-slim-digital-2023": {
@@ -122,8 +122,8 @@
     },
     "psdirect-pro": {
       "alertable": false,
-      "price": 899.99,
-      "status": "OUT_OF_STOCK"
+      "price": null,
+      "status": "UNKNOWN"
     }
   }
 }
