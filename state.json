@@ -18,7 +18,7 @@
     "amazon-de-slim-disc-2023": {
       "alertable": false,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "UNKNOWN"
     },
     "amazon-es-pro": {
       "alertable": false,
@@ -38,7 +38,7 @@
     "amazon-es-slim-disc-2023": {
       "alertable": false,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "BLOCKED"
     },
     "amazon-fr-pro": {
       "alertable": false,
@@ -58,7 +58,7 @@
     "amazon-fr-slim-disc-2023": {
       "alertable": false,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "UNKNOWN"
     },
     "amazon-nl-pro": {
       "alertable": false,
@@ -77,8 +77,8 @@
     },
     "amazon-nl-slim-disc-2023": {
       "alertable": false,
-      "price": 1249.0,
-      "status": "IN_STOCK"
+      "price": null,
+      "status": "BLOCKED"
     },
     "coolblue-pro": {
       "alertable": false,
