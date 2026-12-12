@@ -37,7 +37,7 @@
     },
     "amazon-fr-slim-digital": {
       "alertable": false,
-      "price": 1059.99,
+      "price": 1059.0,
       "status": "IN_STOCK"
     },
     "amazon-fr-slim-disc": {
