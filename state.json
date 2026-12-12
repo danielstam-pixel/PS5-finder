@@ -18,7 +18,7 @@
     "amazon-de-slim-disc-2023": {
       "alertable": false,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "UNKNOWN"
     },
     "amazon-es-pro": {
       "alertable": false,
