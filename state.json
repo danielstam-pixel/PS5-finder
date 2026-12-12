@@ -38,7 +38,7 @@
     "amazon-es-slim-disc-2023": {
       "alertable": false,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-fr-pro": {
       "alertable": false,
@@ -47,7 +47,7 @@
     },
     "amazon-fr-slim-digital": {
       "alertable": false,
-      "price": 1019.0,
+      "price": 1059.0,
       "status": "IN_STOCK"
     },
     "amazon-fr-slim-disc": {
@@ -58,7 +58,7 @@
     "amazon-fr-slim-disc-2023": {
       "alertable": false,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-nl-pro": {
       "alertable": false,
