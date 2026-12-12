@@ -38,7 +38,7 @@
     "amazon-es-slim-disc-2023": {
       "alertable": false,
       "price": null,
-      "status": "BLOCKED"
+      "status": "UNKNOWN"
     },
     "amazon-fr-pro": {
       "alertable": false,
