@@ -36,8 +36,8 @@
       "status": "OUT_OF_STOCK"
     },
     "amazon-fr-slim-digital": {
-      "alertable": false,
-      "price": 1038.64,
+      "alertable": true,
+      "price": 599.99,
       "status": "IN_STOCK"
     },
     "amazon-fr-slim-disc": {
@@ -72,7 +72,7 @@
     },
     "coolblue-slim-disc": {
       "alertable": false,
-      "price": 840.0,
+      "price": 949.0,
       "status": "OUT_OF_STOCK"
     },
     "psdirect-hardware": {
