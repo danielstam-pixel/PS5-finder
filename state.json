@@ -13,7 +13,7 @@
     "amazon-de-slim-disc": {
       "alertable": false,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "UNKNOWN"
     },
     "amazon-es-pro": {
       "alertable": false,
