@@ -7,7 +7,7 @@
     },
     "amazon-de-slim-digital": {
       "alertable": false,
-      "price": 1015.47,
+      "price": 1012.24,
       "status": "IN_STOCK"
     },
     "amazon-de-slim-disc": {
@@ -78,12 +78,12 @@
     "psdirect-hardware": {
       "alertable": false,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "BLOCKED"
     },
     "psdirect-pro": {
       "alertable": false,
-      "price": 899.99,
-      "status": "OUT_OF_STOCK"
+      "price": null,
+      "status": "BLOCKED"
     }
   }
 }
