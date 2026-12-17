@@ -18,17 +18,17 @@
     "amazon-es-pro": {
       "alertable": false,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-es-slim-digital": {
       "alertable": false,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-es-slim-disc": {
       "alertable": false,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-fr-pro": {
       "alertable": false,
@@ -37,7 +37,7 @@
     },
     "amazon-fr-slim-digital": {
       "alertable": false,
-      "price": 939.0,
+      "price": 999.99,
       "status": "IN_STOCK"
     },
     "amazon-fr-slim-disc": {
