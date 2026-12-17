@@ -7,12 +7,12 @@
     },
     "amazon-de-slim-digital": {
       "alertable": false,
-      "price": 915.0,
+      "price": 985.82,
       "status": "IN_STOCK"
     },
     "amazon-de-slim-disc": {
       "alertable": false,
-      "price": 998.0,
+      "price": 1075.25,
       "status": "IN_STOCK"
     },
     "amazon-es-pro": {
@@ -37,7 +37,7 @@
     },
     "amazon-fr-slim-digital": {
       "alertable": false,
-      "price": 999.99,
+      "price": 938.0,
       "status": "IN_STOCK"
     },
     "amazon-fr-slim-disc": {
@@ -53,7 +53,7 @@
     "amazon-nl-slim-digital": {
       "alertable": false,
       "price": null,
-      "status": "OUT_OF_STOCK"
+      "status": "BLOCKED"
     },
     "amazon-nl-slim-disc": {
       "alertable": false,
