@@ -3,7 +3,7 @@
     "amazon-de-pro": {
       "alertable": false,
       "price": null,
-      "status": "UNKNOWN"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-de-slim-digital": {
       "alertable": false,
