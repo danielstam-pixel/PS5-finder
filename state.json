@@ -12,8 +12,8 @@
     },
     "amazon-de-slim-disc": {
       "alertable": false,
-      "price": null,
-      "status": "OUT_OF_STOCK"
+      "price": 1071.45,
+      "status": "IN_STOCK"
     },
     "amazon-es-pro": {
       "alertable": false,
