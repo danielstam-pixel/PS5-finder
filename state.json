@@ -7,12 +7,12 @@
     },
     "amazon-de-slim-digital": {
       "alertable": false,
-      "price": 965.97,
+      "price": 965.96,
       "status": "IN_STOCK"
     },
     "amazon-de-slim-disc": {
       "alertable": false,
-      "price": 1030.37,
+      "price": 1030.74,
       "status": "IN_STOCK"
     },
     "amazon-es-pro": {
@@ -37,7 +37,7 @@
     },
     "amazon-fr-slim-digital": {
       "alertable": false,
-      "price": 991.99,
+      "price": 993.97,
       "status": "IN_STOCK"
     },
     "amazon-fr-slim-disc": {
@@ -78,12 +78,12 @@
     "psdirect-hardware": {
       "alertable": false,
       "price": null,
-      "status": "BLOCKED"
+      "status": "UNKNOWN"
     },
     "psdirect-pro": {
       "alertable": false,
-      "price": null,
-      "status": "BLOCKED"
+      "price": 899.99,
+      "status": "OUT_OF_STOCK"
     }
   }
 }
