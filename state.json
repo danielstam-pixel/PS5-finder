@@ -12,7 +12,7 @@
     },
     "amazon-de-slim-disc": {
       "alertable": false,
-      "price": 1021.06,
+      "price": 949.0,
       "status": "IN_STOCK"
     },
     "amazon-es-pro": {
@@ -37,7 +37,7 @@
     },
     "amazon-fr-slim-digital": {
       "alertable": false,
-      "price": 939.99,
+      "price": 908.59,
       "status": "IN_STOCK"
     },
     "amazon-fr-slim-disc": {
