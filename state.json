@@ -52,12 +52,12 @@
     },
     "amazon-nl-slim-digital": {
       "alertable": false,
-      "price": 889.0,
+      "price": 879.0,
       "status": "IN_STOCK"
     },
     "amazon-nl-slim-disc": {
       "alertable": false,
-      "price": 1149.99,
+      "price": 1139.0,
       "status": "IN_STOCK"
     },
     "coolblue-pro": {
@@ -68,7 +68,7 @@
     "coolblue-slim-digital": {
       "alertable": false,
       "price": 849.0,
-      "status": "OUT_OF_STOCK"
+      "status": "IN_STOCK"
     },
     "coolblue-slim-disc": {
       "alertable": false,
