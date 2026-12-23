@@ -52,8 +52,8 @@
     },
     "amazon-nl-slim-digital": {
       "alertable": false,
-      "price": 879.0,
-      "status": "IN_STOCK"
+      "price": null,
+      "status": "BLOCKED"
     },
     "amazon-nl-slim-disc": {
       "alertable": false,
