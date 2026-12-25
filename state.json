@@ -47,8 +47,8 @@
     },
     "amazon-nl-pro": {
       "alertable": false,
-      "price": null,
-      "status": "OUT_OF_STOCK"
+      "price": 1849.99,
+      "status": "IN_STOCK"
     },
     "amazon-nl-slim-digital": {
       "alertable": false,
