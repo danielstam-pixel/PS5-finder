@@ -3,17 +3,17 @@
     "amazon-de-pro": {
       "alertable": false,
       "price": null,
-      "status": "BLOCKED"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-de-slim-digital": {
       "alertable": false,
       "price": null,
-      "status": "BLOCKED"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-de-slim-disc": {
       "alertable": false,
       "price": null,
-      "status": "BLOCKED"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-es-pro": {
       "alertable": false,
@@ -37,8 +37,8 @@
     },
     "amazon-fr-slim-digital": {
       "alertable": false,
-      "price": null,
-      "status": "BLOCKED"
+      "price": 599.99,
+      "status": "OUT_OF_STOCK"
     },
     "amazon-fr-slim-disc": {
       "alertable": false,
@@ -48,17 +48,17 @@
     "amazon-nl-pro": {
       "alertable": false,
       "price": null,
-      "status": "BLOCKED"
+      "status": "OUT_OF_STOCK"
     },
     "amazon-nl-slim-digital": {
       "alertable": false,
-      "price": null,
-      "status": "BLOCKED"
+      "price": 879.0,
+      "status": "IN_STOCK"
     },
     "amazon-nl-slim-disc": {
       "alertable": false,
-      "price": null,
-      "status": "BLOCKED"
+      "price": 1139.0,
+      "status": "IN_STOCK"
     },
     "coolblue-pro": {
       "alertable": false,
